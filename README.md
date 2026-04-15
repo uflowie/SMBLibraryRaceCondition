@@ -7,6 +7,8 @@ This solution contains two projects:
 
 The crash reproduces the race in `SMBLibrary` where `Disconnect()` disposes the receive buffer while a queued receive callback can still run afterwards.
 
+Both projects reference a vendored copy of SMBLibrary under `vendor/SMBLibrary`, so any tracing changes to the library are visible in this repo.
+
 ## Run
 
 Start the raw server:
@@ -26,6 +28,18 @@ Run the repro request:
 ```powershell
 Invoke-WebRequest -Uri http://127.0.0.1:5099/start -Method Post
 ```
+
+## Trace capture
+
+To run the repro with the SMBLibrary trace enabled and capture fresh logs:
+
+```powershell
+.\scripts\capture-trace.ps1
+```
+
+This writes `client.out.log`, `client.err.log`, `server.out.log`, and `server.err.log` in the repo root.
+
+The checked-in crash evidence from a traced run is in `docs/crash-trace.md`.
 
 ## Expected result
 

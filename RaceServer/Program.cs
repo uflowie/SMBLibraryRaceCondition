@@ -16,7 +16,9 @@ Console.WriteLine($"Race server listening on 127.0.0.1:{SmbPort}");
 
 while (true)
 {
-    _ = HandleClientAsync(await listener.AcceptAsync());
+    var client = await listener.AcceptAsync();
+    Log("Accepted client " + client.RemoteEndPoint);
+    _ = HandleClientAsync(client);
 }
 
 static async Task HandleClientAsync(Socket client)
@@ -25,6 +27,7 @@ static async Task HandleClientAsync(Socket client)
     client.NoDelay = true;
 
     var request = (NegotiateRequest)SMB2Command.ReadRequest(((SessionMessagePacket)await ReadSessionMessageAsync(client)).Trailer, 0);
+    Log("Received negotiate request from " + client.RemoteEndPoint);
 
     var negotiateResponse = new NegotiateResponse
     {
@@ -43,6 +46,7 @@ static async Task HandleClientAsync(Socket client)
 
     var negotiateBytes = new SessionMessagePacket { Trailer = negotiateResponse.GetBytes() }.GetBytes();
     await client.SendAsync(negotiateBytes, SocketFlags.None);
+    Log("Sent negotiate response to " + client.RemoteEndPoint);
 
     // client should disconnect after this message but - depending on the timing - will still try
     // to receive the following message: 
@@ -55,7 +59,9 @@ static async Task HandleClientAsync(Socket client)
 
     // i fiddled around with different delays here. 1 ms seems to work best
     await Task.Delay(ExtraResponseDelayMilliseconds);
+    Log("Sending extra response to " + client.RemoteEndPoint);
     await client.SendAsync(extraBytes, SocketFlags.None);
+    Log("Sent extra response to " + client.RemoteEndPoint);
 }
 
 static async Task<SessionPacket> ReadSessionMessageAsync(Socket socket)
@@ -76,4 +82,12 @@ static async Task ReceiveExactAsync(Socket socket, Memory<byte> buffer)
     {
         received += await socket.ReceiveAsync(buffer[received..], SocketFlags.None);
     }
+}
+
+static void Log(string message)
+{
+    Console.WriteLine("[RaceServer {0} T{1}] {2}",
+        DateTime.UtcNow.ToString("HH:mm:ss.fffffff"),
+        Environment.CurrentManagedThreadId,
+        message);
 }

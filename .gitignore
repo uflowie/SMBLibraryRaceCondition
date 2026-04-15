@@ -9,3 +9,4 @@ obj/
 
 # Repro logs
 *.log
+!client.out.log
