@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="RaceClient/RaceClient.csproj" />
+  <Project Path="RaceServer/RaceServer.csproj" />
+</Solution>

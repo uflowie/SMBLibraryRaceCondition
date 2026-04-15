@@ -1,0 +1,11 @@
+# Build output
+bin/
+obj/
+
+# IDE files
+.vs/
+*.user
+*.suo
+
+# Repro logs
+*.log
